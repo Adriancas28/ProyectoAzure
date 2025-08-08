@@ -15,12 +15,19 @@ app.get("/", (req, res) => {
 
 // API para el recordatorio
 app.post("/recordatorio", async (req, res) => {
-  const { curso } = req.body;
+  const { curso, tipoExamen, fechaExamen } = req.body;
+
+  if (!curso || !tipoExamen || !fechaExamen) {
+    return res.status(400).json({
+      exito: false,
+      mensaje: "Por favor, envía 'curso', 'tipoExamen' y 'fechaExamen'."
+    });
+  }
 
   try {
-    const response = await axios.get(
-      `https://microazure-arcdb6fkabh2exgr.centralus-01.azurewebsites.net/api/Recordatorio?curso=${curso}`
-    );
+    const url = `https://microazure-arcdb6fkabh2exgr.centralus-01.azurewebsites.net/api/Recordatorio?curso=${encodeURIComponent(curso)}&tipoExamen=${encodeURIComponent(tipoExamen)}&fechaExamen=${encodeURIComponent(fechaExamen)}`;
+
+    const response = await axios.get(url);
 
     const data = response.data;
 
@@ -30,12 +37,13 @@ app.post("/recordatorio", async (req, res) => {
     });
   } catch (error) {
     console.error("Error:", error.message);
-    res.json({
+    res.status(500).json({
       exito: false,
       mensaje: "Error al obtener el recordatorio.",
     });
   }
 });
+
 
 app.listen(3000, () => {
   console.log("Microservicio escuchando en http://localhost:3000");
