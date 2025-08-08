@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recordatorio de Examen</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #74ABE2, #5563DE);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      position: relative;
+      transition: all 0.3s ease-in-out;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #444;
+      font-weight: bold;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      outline: none;
+      transition: border 0.3s ease;
+    }
+
+    select:focus {
+      border-color: #5563DE;
+    }
+
+    button {
+      background: #5563DE;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #3d4bb8;
+    }
+
+    .mensaje-resultado {
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .exito {
+      color: #2ecc71;
+    }
+
+    .error {
+      color: #e74c3c;
+    }
+
+    /* Animación de carga */
+    .loading::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255,255,255,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 15px;
+      animation: fadeIn 0.2s ease-in-out forwards;
+    }
+
+    .loading::before {
+      content: "⌛ Cargando...";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📚 Recordatorio de Examen</h1>
+    <form id="form-recordatorio">
+      <div class="form-group">
+        <label for="curso">📖 Selecciona un curso:</label>
+        <select name="curso" id="curso">
+          <option value="ingenieria de software">Ingeniería de Software</option>
+          <option value="base de datos">Base de Datos</option>
+          <option value="redes de computadoras">Redes de Computadoras</option>
+          <option value="programacion avanzada">Programación Avanzada</option>
+          <option value="seguridad informatica">Seguridad Informática</option>
+          <option value="inteligencia artificial">Inteligencia Artificial</option>
+          <option value="sistemas operativos">Sistemas Operativos</option>
+        </select>
+      </div>
+      <button type="submit">🔔 Ver recordatorio</button>
+    </form>
+    <div id="resultado" class="mensaje-resultado"></div>
+  </div>
+
+  <script>
+    document
+      .getElementById("form-recordatorio")
+      .addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const curso = document.getElementById("curso").value;
+
+        document.querySelector(".container").classList.add("loading");
+
+        const response = await fetch("/recordatorio", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ curso }),
+        });
+
+        const data = await response.json();
+        const resultadoDiv = document.getElementById("resultado");
+
+        document.querySelector(".container").classList.remove("loading");
+
+        if (data.exito) {
+          resultadoDiv.innerHTML = `<p class="exito">✅ ${data.mensaje}</p>`;
+        } else {
+          resultadoDiv.innerHTML = `<p class="error">❌ ${data.mensaje}</p>`;
+        }
+      });
+  </script>
+</body>
+</html>
